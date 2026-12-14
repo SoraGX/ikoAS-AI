@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ikoAS AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080d18;
+      color: white;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      padding: 25px 16px;
+    }
+    header {
+      max-width: 700px;
+      margin: 30px auto;
+      text-align: center;
+    }
+    h1 { color: #54e5c1; font-size: 38px; }
+    .subtitle { color: #9aa9bd; }
+    main {
+      max-width: 700px;
+      margin: auto;
+      background: #121c2d;
+      padding: 22px;
+      border-radius: 16px;
+    }
+    textarea {
+      width: 100%;
+      height: 140px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #080d18;
+      color: white;
+      border: 1px solid #34445b;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+      background: #54e5c1;
+      color: #08121c;
+      font-weight: bold;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    #result {
+      margin-top: 20px;
+      color: #54e5c1;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ikoAS AI</h1>
+    <p class="subtitle">Your Smart Stock Footage Hunter</p>
+  </header>
+
+  <main>
+    <h2>Footage Hunter</h2>
+    <p>Masukkan narasi atau kata kunci video:</p>
+    <textarea id="prompt" placeholder="Contoh: beautiful nature, ocean, mountains..."></textarea>
+    <button onclick="searchFootage()">Cari Footage</button>
+    <div id="result"></div>
+  </main>
+
+  <script>
+    function searchFootage() {
+      const prompt = document.getElementById("prompt").value.trim();
+      const result = document.getElementById("result");
+
+      if (!prompt) {
+        result.textContent = "Masukkan kata kunci terlebih dahulu.";
+        return;
+      }
+
+      const url = "https://www.pexels.com/search/videos/" +
+        encodeURIComponent(prompt);
+
+      result.innerHTML =
+        "Kata kunci: " + prompt +
+        "<br><br>Mencari footage di Pexels...<br>" +
+        '<a href="' + url + '" target="_blank" style="color:white">Buka hasil pencarian video ↗</a>';
+    }
+  </script>
+</body>
+</html>
