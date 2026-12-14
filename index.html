@@ -2,93 +2,190 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ikoAS AI</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #080d18;
-      color: white;
-      font-family: Arial, sans-serif;
-      min-height: 100vh;
-      padding: 25px 16px;
-    }
-    header {
-      max-width: 700px;
-      margin: 30px auto;
-      text-align: center;
-    }
-    h1 { color: #54e5c1; font-size: 38px; }
-    .subtitle { color: #9aa9bd; }
-    main {
-      max-width: 700px;
-      margin: auto;
-      background: #121c2d;
-      padding: 22px;
-      border-radius: 16px;
-    }
-    textarea {
-      width: 100%;
-      height: 140px;
-      padding: 14px;
-      border-radius: 10px;
-      background: #080d18;
-      color: white;
-      border: 1px solid #34445b;
-      font-size: 16px;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 15px;
-      background: #54e5c1;
-      color: #08121c;
-      font-weight: bold;
-      border: 0;
-      border-radius: 10px;
-      font-size: 16px;
-    }
-    #result {
-      margin-top: 20px;
-      color: #54e5c1;
-      white-space: pre-wrap;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ikoAS AI - Auto Footage Hunter</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:#fff;
+ font-family:Arial,sans-serif;padding:20px 14px
+}
+header{text-align:center;padding:25px 0}
+h1{font-size:38px;color:#54e5c1;margin:10px}
+header p{color:#9aa9bd}
+main{max-width:850px;margin:auto}
+.panel{
+ background:#121c2d;padding:22px;
+ border-radius:17px;margin-bottom:20px
+}
+h2{margin-top:0}
+textarea{
+ width:100%;height:110px;padding:14px;
+ background:#080d18;color:white;
+ border:1px solid #34445b;border-radius:10px;
+ font-size:16px;resize:vertical
+}
+button{
+ border:0;border-radius:10px;padding:14px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+.search{
+ width:100%;margin-top:12px;
+ background:#54e5c1;color:#07131b
+}
+.search:disabled{opacity:.5}
+.status{color:#54e5c1;margin-top:16px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+ gap:15px;margin-top:18px
+}
+.card{
+ background:#080d18;border:1px solid #29374c;
+ border-radius:13px;overflow:hidden
+}
+video{
+ width:100%;aspect-ratio:16/9;
+ background:#000;display:block
+}
+.info{padding:13px}
+.info h3{font-size:15px;line-height:1.4}
+.info p{font-size:12px;color:#aab7c8}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{
+ background:#20334a;color:#54e5c1;
+ padding:10px;border-radius:8px;
+ text-decoration:none;font-size:13px
+}
+.note{font-size:12px;color:#9aa9bd;line-height:1.6}
+footer{text-align:center;color:#77869a;padding:25px}
+</style>
 </head>
 <body>
-  <header>
-    <h1>ikoAS AI</h1>
-    <p class="subtitle">Your Smart Stock Footage Hunter</p>
-  </header>
+<header>
+ <h1>ikoAS AI</h1>
+ <p>Auto Stock Footage Hunter</p>
+ <p>Discover free video footage without API keys.</p>
+</header>
 
-  <main>
-    <h2>Footage Hunter</h2>
-    <p>Masukkan narasi atau kata kunci video:</p>
-    <textarea id="prompt" placeholder="Contoh: beautiful nature, ocean, mountains..."></textarea>
-    <button onclick="searchFootage()">Cari Footage</button>
-    <div id="result"></div>
-  </main>
+<main>
+<section class="panel">
+ <h2>🎬 Footage Hunter</h2>
+ <p>Masukkan narasi atau kata kunci video:</p>
+ <textarea id="keyword"
+ placeholder="Contoh: Japan history, ocean, forest, wildlife..."></textarea>
+ <button class="search" id="searchBtn" onclick="searchVideos()">
+ 🔎 CARI FOOTAGE
+ </button>
+ <div class="status" id="status">
+ Siap mencari footage.
+ </div>
+ <p class="note">
+ Sumber: Wikimedia Commons. Hasil bergantung pada ketersediaan
+ video dan kecocokan kata kunci.
+ </p>
+</section>
 
-  <script>
-    function searchFootage() {
-      const prompt = document.getElementById("prompt").value.trim();
-      const result = document.getElementById("result");
+<section class="panel">
+ <h2>Hasil Pencarian</h2>
+ <div id="results" class="grid"></div>
+</section>
+</main>
 
-      if (!prompt) {
-        result.textContent = "Masukkan kata kunci terlebih dahulu.";
-        return;
-      }
+<footer>ikoAS AI · No Paid API Key</footer>
 
-      const url = "https://www.pexels.com/search/videos/" +
-        encodeURIComponent(prompt);
+<script>
+const API = "https://commons.wikimedia.org/w/api.php";
 
-      result.innerHTML =
-        "Kata kunci: " + prompt +
-        "<br><br>Mencari footage di Pexels...<br>" +
-        '<a href="' + url + '" target="_blank" style="color:white">Buka hasil pencarian video ↗</a>';
-    }
-  </script>
+function escapeHTML(value){
+ return String(value || "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function searchVideos(){
+ const input = document.getElementById("keyword");
+ const status = document.getElementById("status");
+ const results = document.getElementById("results");
+ const btn = document.getElementById("searchBtn");
+ const keyword = input.value.trim();
+
+ if(!keyword){
+  status.textContent="Masukkan kata kunci terlebih dahulu.";
+  return;
+ }
+
+ btn.disabled=true;
+ status.textContent="Sedang mencari video...";
+ results.innerHTML="";
+
+ try{
+  const params = new URLSearchParams({
+   action:"query",
+   generator:"search",
+   gsrsearch:"filemime:video " + keyword,
+   gsrnamespace:"6",
+   gsrlimit:"20",
+   prop:"imageinfo",
+   iiprop:"url|extmetadata",
+   iiurlwidth:"640",
+   format:"json",
+   formatversion:"2",
+   origin:"*"
+  });
+
+  const response = await fetch(API + "?" + params);
+  if(!response.ok) throw new Error("Server pencarian tidak merespons.");
+
+  const data = await response.json();
+  const pages = data.query?.pages || [];
+
+  const videos = pages.filter(page =>
+   page.imageinfo?.[0]?.mime?.startsWith("video/")
+  );
+
+  if(videos.length===0){
+   status.textContent="Belum menemukan video. Coba kata kunci bahasa Inggris.";
+   return;
+  }
+
+  status.textContent=`Ditemukan ${videos.length} video.`;
+
+  results.innerHTML = videos.map(page=>{
+   const info=page.imageinfo[0];
+   const url=info.url || "";
+   const poster=info.thumburl || "";
+   const title=page.title.replace(/^File:/,"");
+   const metadata=info.extmetadata || {};
+   const license=metadata.LicenseShortName?.value || "Periksa lisensi";
+   const artist=metadata.Artist?.value || "Tidak dicantumkan";
+   const description=info.descriptionurl || url;
+
+   return `
+   <article class="card">
+    <video controls preload="none"
+     ${poster ? `poster="${escapeHTML(poster)}"` : ""}
+     src="${escapeHTML(url)}"></video>
+    <div class="info">
+     <h3>${escapeHTML(title)}</h3>
+     <p>Lisensi: ${escapeHTML(license)}</p>
+     <p>Kreator: ${escapeHTML(artist.replace(/<[^>]*>/g,""))}</p>
+     <div class="links">
+      <a href="${escapeHTML(url)}" target="_blank" rel="noopener">Buka / Unduh ↗</a>
+      <a href="${escapeHTML(description)}" target="_blank" rel="noopener">Detail & Lisensi</a>
+     </div>
+    </div>
+   </article>`;
+  }).join("");
+
+ }catch(error){
+  status.textContent="Pencarian gagal: "+error.message+
+   " Coba lagi atau periksa koneksi internet.";
+ }finally{
+  btn.disabled=false;
+ }
+}
+</script>
 </body>
 </html>
